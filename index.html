@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Indhumathi · CSE · code & data</title>
+    <!-- Font Awesome 6 + JetBrains Mono (coding vibe) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "JetBrains Mono", monospace;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: #0c0f1c;
+        color: #cfecf0;
+        line-height: 1.6;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* ---- CSE lab background: matrix + circuit ---- */
+      #matrix-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0.18;
+        pointer-events: none;
+      }
+
+      /* floating code snippets */
+      .code-float {
+        position: fixed;
+        font-family: "JetBrains Mono", monospace;
+        color: rgba(0, 94, 255, 0.12);
+        font-size: 1.1rem;
+        white-space: nowrap;
+        z-index: 0;
+        pointer-events: none;
+        user-select: none;
+        animation: drift 40s linear infinite;
+      }
+      .cf1 {
+        top: 15%;
+        left: -10%;
+        animation-duration: 50s;
+      }
+      .cf2 {
+        bottom: 20%;
+        right: -5%;
+        animation-duration: 45s;
+        font-size: 1.4rem;
+      }
+      .cf3 {
+        top: 50%;
+        left: 80%;
+        animation-duration: 55s;
+      }
+      @keyframes drift {
+        0% {
+          transform: translateX(0) translateY(0) rotate(0deg);
+          opacity: 0.1;
+        }
+        100% {
+          transform: translateX(-40vw) translateY(-20vh) rotate(10deg);
+          opacity: 0.2;
+        }
+      }
+
+      /* ---- glass navbar with binary edge ---- */
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 60px;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        background: rgba(5, 15, 25, 0.8);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid #2affb0;
+        box-shadow: 0 0 20px #00ffc350;
+        z-index: 100;
+      }
+
+      .logo {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #bbffef;
+        text-shadow: 0 0 8px #0ff;
+        letter-spacing: 2px;
+      }
+      .logo i {
+        color: #ff88dd;
+        margin-right: 8px;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 30px;
+        list-style: none;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: #c2e9ff;
+        font-weight: 400;
+        font-size: 1.1rem;
+        padding: 5px 0;
+        border-bottom: 2px solid transparent;
+        transition: 0.2s;
+      }
+      .nav-links a:hover {
+        border-bottom-color: #ff88dd;
+        color: white;
+        text-shadow: 0 0 8px #0ff;
+      }
+
+      /* sections */
+      .section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 140px 30px 80px;
+        position: relative;
+        z-index: 5;
+      }
+
+      /* HOME — coder terminal style with photo */
+      .home {
+        text-align: center;
+      }
+
+      .profile-pic-container {
+        margin-bottom: 20px;
+        position: relative;
+        display: inline-block;
+      }
+
+      .profile-pic {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #0ff;
+        box-shadow: 0 0 40px #ff88dd, 0 0 20px #0ff;
+        transition: 0.3s;
+        background: #1a2a38; /* placeholder background in case image is missing */
+      }
+
+      .profile-pic:hover {
+        transform: scale(1.03);
+        border-color: #ffb0ff;
+        box-shadow: 0 0 60px #ff44aa, 0 0 40px #0ff;
+      }
+
+      .home h1 {
+        font-size: 4.5rem;
+        font-weight: 700;
+        color: #b0ffe0;
+        text-shadow: 3px 3px 0 #1a4d5e, 0 0 20px #0ff;
+        margin-bottom: 5px;
+      }
+      .cursor-blink {
+        background: #0ff;
+        width: 8px;
+        height: 60px;
+        display: inline-block;
+        margin-left: 10px;
+        animation: blink 1s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .home h2 {
+        font-size: 2.2rem;
+        font-weight: 300;
+        color: #b7ecff;
+        border-right: 3px solid #ff88dd;
+        padding-right: 20px;
+        display: inline-block;
+      }
+
+      .terminal-card {
+        background: #101b28e0;
+        border: 2px solid #2affb0;
+        border-radius: 30px;
+        padding: 30px 45px;
+        max-width: 900px;
+        margin: 30px auto;
+        box-shadow: 0 0 40px #00ffc040, inset 0 0 10px #00ffc020;
+        font-family: "JetBrains Mono", monospace;
+        text-align: left;
+        width: 100%;
+      }
+      .terminal-line {
+        color: #ccffdd;
+        font-size: 1.2rem;
+        margin: 15px 0;
+        display: flex;
+        align-items: center;
+      }
+      .prompt {
+        color: #0ff;
+        font-weight: 700;
+        margin-right: 15px;
+      }
+      .comment {
+        color: #7e9aa5;
+        font-style: italic;
+      }
+
+      /* cse glow badge — main CSE element */
+      .cse-core {
+        background: #0b1e2a;
+        border: 2px solid #ff88dd;
+        border-radius: 60px;
+        padding: 15px 40px;
+        font-size: 2rem;
+        font-weight: 600;
+        text-align: center;
+        display: inline-block;
+        box-shadow: 0 0 35px #ff44aa;
+        margin: 20px 0 10px;
+        color: #fff5e6;
+        letter-spacing: 2px;
+      }
+      .cse-core i {
+        color: #0ff;
+        margin: 0 10px;
+      }
+
+      /* binary rain (small) */
+      .binary-rain {
+        font-size: 1rem;
+        color: #2affb0;
+        opacity: 0.4;
+        margin-top: 10px;
+      }
+
+      .btn-neon {
+        background: transparent;
+        border: 2px solid #0ff;
+        color: white;
+        padding: 16px 50px;
+        border-radius: 10px;
+        font-weight: 500;
+        font-size: 1.3rem;
+        cursor: pointer;
+        box-shadow: 0 0 25px #0ff;
+        transition: 0.3s;
+        margin-top: 30px;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .btn-neon:hover {
+        background: #0ff;
+        color: #0b0e17;
+        box-shadow: 0 0 60px #ff88ff, 0 0 90px #0ff;
+        border-color: #ffb0ff;
+      }
+
+      /* grid & cards — but now with code snippets */
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 40px;
+        max-width: 1400px;
+      }
+
+      .card {
+        background: #111c2ae0;
+        backdrop-filter: blur(8px);
+        border: 2px solid #3cffc0;
+        border-radius: 20px;
+        padding: 30px 25px;
+        width: 300px;
+        transition: 0.25s;
+        box-shadow: 0 0 30px #00ffc020;
+      }
+      .card:hover {
+        transform: translateY(-10px);
+        border-color: #ff88dd;
+        box-shadow: 0 0 50px #ff44aa60;
+      }
+
+      .card h3 {
+        font-size: 1.9rem;
+        color: #b0ffea;
+        margin-bottom: 20px;
+        border-left: 4px solid #0ff;
+        padding-left: 15px;
+      }
+      .card p {
+        font-size: 1rem;
+        margin: 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #c3e5f0;
+      }
+      .card i {
+        color: #ff88dd;
+        width: 24px;
+      }
+
+      .skill-chip {
+        background: #0f1d2b;
+        border: 1px solid #0ff;
+        border-radius: 40px;
+        padding: 16px 24px;
+        font-weight: 400;
+        text-align: center;
+        font-size: 1.1rem;
+        box-shadow: 0 0 15px #0ff4;
+      }
+      .skill-chip:hover {
+        border-color: #ffb0ff;
+        background: #152e3e;
+      }
+
+      .section-title {
+        font-size: 3rem;
+        color: #b0fff0;
+        text-shadow: 2px 2px 0 #1d4a5a;
+        border-bottom: 3px solid #ff88dd;
+        padding-bottom: 15px;
+        margin-bottom: 50px;
+      }
+
+      .contact-card p {
+        font-size: 1.4rem;
+        margin: 20px 0;
+      }
+
+      .footer {
+        background: #07121c;
+        padding: 30px;
+        text-align: center;
+        border-top: 3px solid #0ff;
+        font-size: 1.1rem;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      @media (max-width: 800px) {
+        .navbar {
+          padding: 15px 30px;
+        }
+        .home h1 {
+          font-size: 3rem;
+        }
+        .cse-core {
+          font-size: 1.5rem;
+        }
+        .profile-pic {
+          width: 140px;
+          height: 140px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- matrix rain background (cse lab) -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- floating code snippets -->
+    <div class="code-float cf1">printf("CSE /* core */");</div>
+    <div class="code-float cf2">
+      #include &lt;iostream&gt; using namespace std;
+    </div>
+
+    <!-- navigation -->
+    <nav class="navbar">
+      <div class="logo"></div>
+      <ul class="nav-links">
+        <li>
+          <a href="#home"><i class="fas fa-chevron-right"></i> home</a>
+        </li>
+        <li>
+          <a href="#skills"><i class="fas fa-chevron-right"></i> skills</a>
+        </li>
+        <li>
+          <a href="#projects"><i class="fas fa-chevron-right"></i> projects</a>
+        </li>
+        <li>
+          <a href="#internship"
+            ><i class="fas fa-chevron-right"></i> internship</a
+          >
+        </li>
+
+        <li>
+          <a href="#contact"><i class="fas fa-chevron-right"></i> contact</a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- HOME — CSE terminal theme with photo -->
+    <section id="home" class="section home">
+      <!-- Profile photo added here -->
+
+      <h1>Indhumathi <span class="cursor-blink"></span></h1>
+      <h2>software developer</h2>
+
+      <div class="terminal-card">
+        <div class="terminal-line"><span class="prompt"></span> ABOUT ME</div>
+        <div class="terminal-line">
+          <span class="comment"></span>
+        </div>
+        <div class="terminal-line">
+          <span class="prompt"></span> "Aspiring Software Developer with a
+          strong foundation in Programming, Problem solving, and Software
+          development. Proficient and equipped with skills. Enthusiastic about
+          learning new technologies and applying solutions to real-world
+          challenges. Emerging Data Scientist, curious to learn."
+        </div>
+        <div class="terminal-line">
+          <span class="prompt"></span>
+          <span style="color: #0ff"></span>
+        </div>
+      </div>
+
+      <!-- big CSE badge — now with binary and core identity -->
+      <div class="cse-core">
+        <i class="fas fa-microchip"></i> Innovating with code and intelligence
+        <i class="fas fa-binary"></i>
+      </div>
+      <div class="binary-rain">
+        01000011 01010011 01000101 01101001 01101110 01100100 01101000 01110101
+      </div>
+
+      <button class="btn-neon" onclick="go('projects')">
+        <i class="fas fa-arrow-down"></i>Discover Work
+      </button>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section">
+      <h1 class="section-title"><i class="fas fa-code"></i> dev toolkit</h1>
+      <div class="grid">
+        <div class="skill-chip"><i class="fas fa-code"></i> HTML / CSS</div>
+        <div class="skill-chip"><i class="fab fa-java"></i> Java (Basic)</div>
+        <div class="skill-chip"><i class="fas fa-plus"></i> C++</div>
+        <div class="skill-chip"><i class="fab fa-python"></i> Python</div>
+        <div class="skill-chip"><i class="fas fa-database"></i> SQL</div>
+        <div class="skill-chip">
+          <i class="fas fa-comments"></i> communication
+        </div>
+        <div class="skill-chip">
+          <i class="fas fa-puzzle-piece"></i> problem solving
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <h1 class="section-title">
+        <i class="fas fa-flask"></i> labs & projects
+      </h1>
+      <div class="grid">
+        <div class="card">
+          <h3>📈 StockPred</h3>
+          <p><i class="fas fa-chart-pie"></i> LSTM + FinBERT sentiment</p>
+          <p><i class="fas fa-wave-square"></i> technical indicators</p>
+          <p><i class="fas fa-flask"></i> Flask deployment</p>
+          <p><i class="fas fa-rocket"></i> hybrid deep learning</p>
+        </div>
+        <div class="card">
+          <h3>🎧 spotify-mood</h3>
+          <p><i class="fas fa-music"></i> 1921–2020 trend analysis</p>
+          <p><i class="fas fa-chart-scatter"></i> popularity & valence</p>
+          <p><i class="fas fa-palette"></i> Python visual essays</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERNSHIP -->
+    <section id="internship" class="section">
+      <h1 class="section-title"><i class="fas fa-briefcase"></i> real‑world</h1>
+      <div class="grid">
+        <div class="card" style="width: 420px">
+          <h3>📊 data analytics intern</h3>
+          <p><i class="fas fa-building"></i> Ideal Formatic Group · Salem</p>
+          <p><i class="fas fa-calendar"></i> july–sept 2024</p>
+          <p><i class="fas fa-broom"></i> data cleaning · pattern discovery</p>
+          <p><i class="fas fa-chart-simple"></i> dashboards & insights</p>
+          <p><i class="fas fa-dna"></i> real‑world messy datasets → stories</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT (no phone) -->
+    <section id="contact" class="section">
+      <h1 class="section-title"><i class="fas fa-envelope"></i> connect</h1>
+      <div class="card contact-card" style="width: 500px">
+        <p><i class="fas fa-envelope"></i> saruindhu2005@gmail.com</p>
+        <p>
+          <i class="fas fa-map-pin"></i> V.kalathur, Perambalur · Tamil Nadu
+        </p>
+        <div
+          style="
+            display: flex;
+            gap: 35px;
+            justify-content: center;
+            margin: 35px 0;
+            font-size: 2.5rem;
+          "
+        >
+          <!-- You can add social icons here if needed -->
+        </div>
+        <p style="opacity: 0.6">
+          <!-- Optional tagline -->
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <i class="fas fa-diamond"></i> 2026 Indhumathi
+    </footer>
+
+    <script>
+      function go(sectionId) {
+        document
+          .getElementById(sectionId)
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // matrix rain effect (unique, CSE dept atmosphere)
+      (function () {
+        const canvas = document.getElementById("matrix-canvas");
+        const ctx = canvas.getContext("2d");
+        let width, height;
+        let columns = [];
+        const chars = "010011010100000101010100010100100100100101010000".split(
+          ""
+        ); // "MATRIX" in binary-ish
+
+        function resize() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width;
+          canvas.height = height;
+          columns = Array(Math.floor(width / 20)).fill(0);
+        }
+
+        function draw() {
+          ctx.fillStyle = "rgba(12, 15, 28, 0.05)";
+          ctx.fillRect(0, 0, width, height);
+          ctx.fillStyle = "#0ff";
+          ctx.font = "16px JetBrains Mono";
+
+          for (let i = 0; i < columns.length; i++) {
+            const x = i * 20;
+            const y = columns[i] * 20;
+            ctx.fillText(chars[Math.floor(Math.random() * chars.length)], x, y);
+            if (y > height && Math.random() > 0.975) {
+              columns[i] = 0;
+            }
+            columns[i]++;
+          }
+          requestAnimationFrame(draw);
+        }
+
+        window.addEventListener("resize", resize);
+        resize();
+        draw();
+      })();
+    </script>
+  </body>
+</html>
